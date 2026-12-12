@@ -28,7 +28,7 @@ class C:
 def color(text, clr): return f"{clr}{text}{C.RESET}"
 
 
-VERSION  = "2.0"
+VERSION  = "1.0"
 
 
 NO_COLOR = bool(os.environ.get("NO_COLOR"))
@@ -96,7 +96,7 @@ def show_help():
             "Crypto  : PEM/DER certs, SSH keys, LUKS, BitLocker",
             "Scripts : Python, Bash, PHP, PS1, Perl, Ruby",
         ]),
-        ("NEW IN V2.0", [
+        ("HIGHLIGHTS", [
             "Streaming mmap carve — handles images larger than RAM",
             "Custom JSON rules — import your own signatures",
             "Deduplication — skip files with identical SHA-256",
