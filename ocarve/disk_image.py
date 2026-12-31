@@ -17,7 +17,8 @@ def module_disk_image(session: CarveSession):
     disk_info = {"source": fpath, "size": size, "size_human": human_size(size)}
 
     # ── MBR ───────────────────────────────────────────────────────────────────
-    if size >= 512 and data[510:512] == b'\x55\xaa':
+    boot_fs = size >= 512 and (data[54:57] == b'FAT' or data[82:85] == b'FAT' or data[3:7] in (b'NTFS', b'EXFA'))
+    if size >= 512 and data[510:512] == b'\x55\xaa' and not boot_fs:
         section("Master Boot Record (MBR) Found")
         print(c("    [✔] MBR signature 0x55AA at offset 0x1FE", C.GREEN))
         partitions = []

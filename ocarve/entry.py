@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .interrupt import single_interrupt
 import argparse
 import os
 import sys
@@ -35,8 +36,9 @@ def main() -> None:
         parser.error(f"output dir not writable: {out}")
     EXPORT_BASE[0] = out
 
+    single_interrupt()
     try:
         main_menu(args)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):
         print(c("\n\n[!] Interrupted by user. Exiting...\n", C.YELLOW))
         sys.exit(0)

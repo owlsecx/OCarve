@@ -28,7 +28,7 @@ class C:
 def color(text, clr): return f"{clr}{text}{C.RESET}"
 
 
-VERSION  = "1.0"
+VERSION  = "2.0.0"
 
 
 NO_COLOR = bool(os.environ.get("NO_COLOR"))
@@ -96,7 +96,7 @@ def show_help():
             "Crypto  : PEM/DER certs, SSH keys, LUKS, BitLocker",
             "Scripts : Python, Bash, PHP, PS1, Perl, Ruby",
         ]),
-        ("HIGHLIGHTS", [
+        ("NEW IN V2.0", [
             "Streaming mmap carve — handles images larger than RAM",
             "Custom JSON rules — import your own signatures",
             "Deduplication — skip files with identical SHA-256",
@@ -107,7 +107,7 @@ def show_help():
             "HTML interactive report export",
             "IPv6, MAC, CVE, BTC address IOC extraction",
             "ETA & speed display on all long operations",
-            "Exact sizing: RIFF/BMP/DER/GZIP/ZIP-EOCD lengths",
+            "Exact sizing: the structure of 40+ formats is followed",
             "SHA256SUMS manifest written in every carve folder",
             "CLI: -o DIR  --no-dedup  --quiet  --no-color",
         ]),
@@ -248,6 +248,3 @@ class ProgressBar:
     def done(self): print()
 
 
-def set_no_color(flag: bool = True) -> None:
-    global _NO_COLOR
-    _NO_COLOR = flag

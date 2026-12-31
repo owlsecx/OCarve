@@ -7,7 +7,7 @@ from .app import C, ProgressBar, c, compute_entropy, hash_bytes, human_size, pri
 from .session import CarveSession
 from .signatures import CAT_COLORS, EXT_MAP
 from .metadata import extract_metadata
-from .validators import NON_CARVABLE, ZIP_NAMES, derive_size, zip_eocd_extra
+from .validators import COMPLETE, NON_CARVABLE, candidates, validate_carved
 
 def module_fragment(session: CarveSession):
     print_header("Fragment Recovery — Recover Partial / Truncated Files")
@@ -26,35 +26,16 @@ def module_fragment(session: CarveSession):
 
     for idx_s, sig in enumerate(priority_sigs):
         prog.update(idx_s+1)
-        cat, name, header, footer, max_size, method = sig
-        pos   = 0
+        cat, name = sig[0], sig[1]
         count = 0
-        while count < 20:
-            idx = data.find(header, pos)
-            if idx == -1: break
-
-            if name in NON_CARVABLE:
+        if name in NON_CARVABLE:
+            continue
+        for idx, chunk_size, state in candidates(data, sig):
+            if count >= 20:
                 break
-            end_idx = None
-            exact   = derive_size(data, idx, name, max_size)
-            if footer and exact is None:
-                end_idx = data.find(footer, idx+len(header), idx+max_size)
-                if end_idx == -1:
-                    end_idx = None          # footer missing → truncated fragment
-
-            if exact is not None:
-                chunk_size = exact
-                status     = "COMPLETE"
-            elif end_idx is not None:
-                extra      = zip_eocd_extra(data, end_idx) if name in ZIP_NAMES else 0
-                chunk_size = min(end_idx+len(footer)+extra-idx, max_size)
-                status     = "COMPLETE"
-            else:
-                chunk_size = min(max_size, len(data)-idx)
-                status     = "FRAGMENT"
-
-            if chunk_size < 8:
-                pos = idx+1; continue
+            if chunk_size < 8 or not validate_carved(data[idx:idx+chunk_size], name):
+                continue
+            status = "COMPLETE" if state == COMPLETE else "FRAGMENT"
 
             chunk = data[idx:idx+chunk_size]
             ext   = EXT_MAP.get(name, ".bin")
@@ -68,7 +49,7 @@ def module_fragment(session: CarveSession):
                     f.write(chunk)
             except OSError as e:
                 print(c(f"\n  [✘] Write failed ({fname}): {e}", C.RED))
-                pos = idx+1; continue
+                continue
 
             h = hash_bytes(chunk)
             fragments.append({
@@ -86,7 +67,7 @@ def module_fragment(session: CarveSession):
                 print(f"\n  {flag:<24} {c(name, CAT_COLORS.get(cat, C.WHITE)):<26} "
                       f"{c(human_size(len(chunk)), C.WHITE):<10} @ {c(f'0x{idx:X}', C.DIM)}")
 
-            pos   = idx+1; count += 1
+            count += 1
     prog.done()
 
     CarveSession.write_manifest(out_dir, fragments)

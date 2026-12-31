@@ -4,17 +4,17 @@
 disk images · memory dumps · network captures · raw streams — recover files by signature</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OForensics"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Python%203-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3"/>
-  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000" alt="Deps stdlib only"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python%203-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OCarve/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OCarve/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -59,7 +59,9 @@ interesting regions, and SHA-256 dedup built in. That is OCarve.
 - **Fragment recovery** and **metadata extraction**
 - **Custom YARA-style rules** (JSON importer)
 - **SHA-256 deduplication** of identical carved files
-- HTML / report output; interactive menu
+- HTML, TXT and JSON reports; interactive menu
+- **Exact ends** — the structure of each format (chunks, tables, streams) is followed, so a
+  carved file equals the original; every file is marked complete, cut or "end not known"
 
 ---
 
@@ -73,7 +75,7 @@ interesting regions, and SHA-256 dedup built in. That is OCarve.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OCarve` from the
-[v1.0 release](https://github.com/owlsecx/OCarve/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/OCarve/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OCarve
@@ -98,6 +100,8 @@ OCarve -o out/             # set the output base directory
 OCarve --no-color --quiet  # pipe-friendly
 ```
 
+Every carve folder holds a `SHA256SUMS` file; check it with `sha256sum -c SHA256SUMS`.
+
 Run `python3 -m ocarve` with no arguments for the interactive menu where available. `--help` lists every option.
 
 ---
@@ -119,7 +123,11 @@ ocarve/deep_scan.py
 ocarve/disk_image.py
 ocarve/entropy_map.py
 ocarve/entry.py
+ocarve/extent.py
 ocarve/fragment_recovery.py
+ocarve/html_report.py
+ocarve/htmlkit.py
+ocarve/interrupt.py
 ocarve/main_menu.py
 ocarve/metadata.py
 ocarve/metadata_extract.py

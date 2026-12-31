@@ -26,7 +26,7 @@ def extract_jpeg_exif(chunk: bytes) -> Dict:
                     meta["density_unit"] = seg[7]
                     meta["x_density"]    = struct.unpack_from('>H', seg, 8)[0]
                     meta["y_density"]    = struct.unpack_from('>H', seg, 10)[0]
-            if marker in (0xC0, 0xC2):
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
                 if len(seg) >= 5:
                     meta["precision"] = seg[0]
                     meta["height"]    = struct.unpack_from('>H', seg, 1)[0]
@@ -77,9 +77,7 @@ def extract_pe_meta(chunk: bytes) -> Dict:
         meta['timestamp']  = datetime.fromtimestamp(timestamp, timezone.utc).isoformat() if timestamp else ""
         meta['subsystem']  = ""
         try:
-            opt_magic = struct.unpack_from('<H', chunk, pe_off+24)[0]
-            ss_off    = pe_off + 24 + (68 if opt_magic==0x10b else 84)
-            sub       = struct.unpack_from('<H', chunk, ss_off)[0]
+            sub       = struct.unpack_from('<H', chunk, pe_off + 24 + 68)[0]
             ss_map    = {1:'Native',2:'GUI',3:'CUI',9:'WinCE',10:'EFI'}
             meta['subsystem'] = ss_map.get(sub, str(sub))
         except Exception:
@@ -116,7 +114,7 @@ def extract_pdf_meta(chunk: bytes) -> Dict:
     try:
         text = chunk[:8192].decode('latin-1', errors='replace')
         for key in ('Title','Author','Subject','Keywords','Creator','Producer'):
-            m = re.search(rf'/{key}\s*\(([^)]{1,200})\)', text)
+            m = re.search(rf'/{key}\s*\(([^)]{{1,200}})\)', text)
             if m: meta[key] = m.group(1)
         m = re.search(r'PDF-(\d+\.\d+)', text)
         if m: meta['version'] = m.group(1)

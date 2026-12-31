@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .app import MAX_PER_SIG
 import collections
 import os
 from pathlib import Path
@@ -39,6 +40,7 @@ def module_auto_carve(session: CarveSession):
                     print(f"\n  {c('[✔]', C.GREEN)} {c(f['type'], clr):<30} "
                           f"{c(f['size_human'], C.WHITE):<10} "
                           f"@ {c(f['offset'], C.DIM)}  "
+                          f"{c(f['state'], C.GREEN if f['state'] == 'complete' else C.YELLOW)}  "
                           f"MD5:{c(f['md5'][:12]+'…', C.DIM)}")
     prog.done()
     CarveSession.write_manifest(out_dir, all_carved)
@@ -50,6 +52,10 @@ def module_auto_carve(session: CarveSession):
     print(f"    {c('Source Size  :', C.CYAN)} {human_size(len(data))}")
     print(f"    {c('Signatures   :', C.CYAN)} {len(all_sigs)}")
     print(f"    {c('Total Carved :', C.CYAN)} {c(str(len(all_carved)), C.GREEN+C.BOLD)} files")
+    whole = sum(f["state"] == "complete" for f in all_carved)
+    print(f"    {c('Complete     :', C.CYAN)} {whole}  (the rest is cut, damaged or has no readable end)")
+    if session.capped:
+        print(c(f"    [!] Limit of {MAX_PER_SIG} files reached for: {', '.join(session.capped)}", C.YELLOW))
     print(f"    {c('Deduplication:', C.CYAN)} {'on' if session.dedup else 'off'}")
     print(f"    {c('Output Dir   :', C.CYAN)} {out_dir}/")
     print()
@@ -72,7 +78,8 @@ def module_auto_carve(session: CarveSession):
     report = {
         "source": fpath, "size": len(data),
         "size_human": human_size(len(data)),
-        "total_carved": len(all_carved), "output_dir": out_dir,
+        "total_carved": len(all_carved), "complete": whole,
+        "limit_reached": ", ".join(session.capped) or "no", "output_dir": out_dir,
         "by_category": {cat: len(fs) for cat, fs in by_category.items()},
         "files": all_carved,
     }

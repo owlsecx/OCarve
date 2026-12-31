@@ -87,6 +87,7 @@ FILE_SIGNATURES: List[Tuple] = [
     # ── Web ───────────────────────────────────────────────────────────────────
     ("web","HTML",             b'<!DOCTYPE html',        b'</html>',                   5_000_000,"hf"),
     ("web","HTML (lowercase)", b'<!doctype html',        b'</html>',                   5_000_000,"hf"),
+    ("web","HTML (uppercase)", b'<!DOCTYPE HTML',        b'</html>',                   5_000_000,"hf"),
     ("web","XML",              b'<?xml version',         b'>',                         5_000_000,"hf"),
     ("web","JSON",             b'{"',                    b'}',                         2_000_000,"hf"),
     # ── Disk / Memory ─────────────────────────────────────────────────────────
@@ -141,7 +142,25 @@ EXT_MAP = {
     "PEM Private Key":".pem","PEM Public Key":".pub",
     "SSH Private Key":".pem","DER Certificate":".der",
     "PKCS#12":".p12","LUKS Volume":".luks",
-    "HTML":".html","HTML (lowercase)":".html","XML":".xml","JSON":".json",
+    "HTML":".html","HTML (lowercase)":".html","HTML (uppercase)":".html","XML":".xml","JSON":".json",
     "Windows Crash Dump":".dmp","Hibernation File":".hib","VMware VMEM":".vmem",
     "MySQL FRM":".frm","PCAP":".pcap",
+}
+
+
+# signature name → format whose structure gives the exact end (extent.py)
+KINDS = {
+    "JPEG": "jpeg", "PNG": "png", "GIF87a": "gif", "GIF89a": "gif", "BMP": "bmp", "TIFF-LE": "tiff", "TIFF-BE": "tiff",
+    "WebP": "webp", "ICO": "ico", "PSD": "psd", "PDF": "pdf", "DOCX/XLSX/PPTX": "zip", "ZIP": "zip",
+    "OLE2 (DOC/XLS/PPT)": "ole", "RTF": "rtf", "GZIP": "gzip", "BZIP2": "bzip2", "XZ": "xz", "RAR4": "rar", "RAR5": "rar",
+    "7-Zip": "7z", "TAR": "tar", "CAB": "cab", "ISO 9660": "iso", "ELF": "elf", "PE (EXE/DLL)": "pe",
+    "Mach-O 32": "macho", "Mach-O 64": "macho", "Mach-O FAT": "macho", "Java CLASS": "class", "DEX (Android)": "dex",
+    "MP3 (ID3)": "mp3", "MP3": "mp3", "FLAC": "flac", "OGG": "ogg", "WAV": "wav", "AVI": "avi",
+    "MP4/MOV": "mp4", "MP4 (isom)": "mp4", "MP4 (M4A/M4V)": "mp4", "MKV/WebM": "mkv",
+    "SWF (Flash)": "swf", "SWF (Flash unc)": "swf", "SQLite": "sqlite", "PCAP": "pcap", "PCAPng": "pcapng",
+    "EVT (EventLog)": "evt", "EVTX": "evtx", "REG Hive": "hive",
+    "Python": "text", "Python3": "text", "Bash": "text", "Shell": "text", "PHP": "text", "PowerShell": "text",
+    "Perl": "text", "Ruby": "text", "HTML": "html", "HTML (lowercase)": "html", "HTML (uppercase)": "html", "XML": "xml", "JSON": "json",
+    "PEM Certificate": "pem", "PEM RSA Key": "pem", "PEM EC Key": "pem", "PEM Private Key": "pem",
+    "PEM Public Key": "pem", "SSH Private Key": "pem", "DER Certificate": "der", "PKCS#12": "p12",
 }
